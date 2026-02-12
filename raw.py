@@ -4,6 +4,11 @@ import glfw
 from OpenGL.GL import *
 from OpenGL.GL.shaders import compileProgram, compileShader  # Added for shaders
 from scipy.optimize import minimize
+import torch
+import torch.nn as nn
+import random
+import time
+
 
 # Define cube vertices
 vertices = np.array([
@@ -199,203 +204,10 @@ vertices = np.array([
     [-0.037723, 1.166932, 0.0949350],
     [-0.029639, 1.161858, 0.0906610],
     [-0.020416, 1.158087, 0.0874850],
-    [-0.010408, 1.155765, 0.0855290], # point 192
+    [-0.010408, 1.155765, 0.0855290] # point 192
 
     # Ear 2
-
-    [-0.394572, 1.668385, 0.443155],
-    [-0.395946, 1.668825, 0.450134],
-    [-0.398350, 1.668366, 0.456827],
-    [-0.401693, 1.667025, 0.462977],
-    [-0.405845, 1.664855, 0.468347],
-    [-0.410648, 1.661939, 0.472731],
-    [-0.415916, 1.658388, 0.475961],
-    [-0.421447, 1.654340, 0.477912],
-    [-0.427028, 1.649950, 0.478509],
-    [-0.432446, 1.645386, 0.477730],
-    [-0.437492, 1.640824, 0.475605],
-    [-0.441972, 1.636439, 0.472214],
-    [-0.445713, 1.632400, 0.467689],
-    [-0.448573, 1.628862, 0.462203],
-    [-0.450440, 1.625961, 0.455968],
-    [-0.451245, 1.623808, 0.449222],
-    [-0.450954, 1.622487, 0.442225],
-    [-0.449580, 1.622047, 0.435246],
-    [-0.447176, 1.622507, 0.428553],
-    [-0.443833, 1.623847, 0.422403],
-    [-0.439681, 1.626017, 0.417033],
-    [-0.434879, 1.628933, 0.412648],
-    [-0.429611, 1.632484, 0.409419],
-    [-0.424080, 1.636532, 0.407468],
-    [-0.418498, 1.640923, 0.406870],
-    [-0.413080, 1.645486, 0.407649],
-    [-0.408034, 1.650048, 0.409775],
-    [-0.403555, 1.654433, 0.413165],
-    [-0.399813, 1.658472, 0.417690],
-    [-0.396954, 1.662010, 0.423176],
-    [-0.395086, 1.664911, 0.429412],
-    [-0.394282, 1.667064, 0.436158],
-    [-0.467871, 1.701098, 0.430305],
-    [-0.331122, 1.621760, 0.456585],
-    [-0.333456, 1.622507, 0.468440],
-    [-0.337540, 1.621727, 0.479808],
-    [-0.343217, 1.619450, 0.490254],
-    [-0.350270, 1.615764, 0.499376],
-    [-0.358427, 1.610811, 0.506823],
-    [-0.367375, 1.604780, 0.512308],
-    [-0.376770, 1.597904, 0.515622],
-    [-0.386251, 1.590446, 0.516637],
-    [-0.395454, 1.582694, 0.515314],
-    [-0.404024, 1.574945, 0.511704],
-    [-0.411633, 1.567498, 0.505945],
-    [-0.417988, 1.560637, 0.498258],
-    [-0.422846, 1.554628, 0.488940],
-    [-0.426018, 1.549700, 0.478349],
-    [-0.427384, 1.546044, 0.466890],
-    [-0.426890, 1.543799, 0.455005],
-    [-0.424557, 1.543052, 0.443151],
-    [-0.420473, 1.543832, 0.431782],
-    [-0.414795, 1.546109, 0.421336],
-    [-0.407743, 1.549795, 0.412215],
-    [-0.399585, 1.554749, 0.404768],
-    [-0.390637, 1.560780, 0.399282],
-    [-0.381242, 1.567656, 0.395968],
-    [-0.371761, 1.575113, 0.394953],
-    [-0.362559, 1.582865, 0.396277],
-    [-0.353988, 1.590614, 0.399887],
-    [-0.346379, 1.598062, 0.405646],
-    [-0.340024, 1.604922, 0.413332],
-    [-0.335167, 1.610932, 0.422650],
-    [-0.331995, 1.615859, 0.433242],
-    [-0.330629, 1.619516, 0.444700],
-    [-0.247091, 1.551920, 0.475392],
-    [-0.250461, 1.552999, 0.492512],
-    [-0.256359, 1.551872, 0.508931],
-    [-0.264558, 1.548584, 0.524017],
-    [-0.274744, 1.543260, 0.537191],
-    [-0.286525, 1.536106, 0.547945],
-    [-0.299448, 1.527397, 0.555868],
-    [-0.313016, 1.517466, 0.560654],
-    [-0.326709, 1.506696, 0.562120],
-    [-0.340000, 1.495500, 0.560209],
-    [-0.352377, 1.484309, 0.554995],
-    [-0.363366, 1.473553, 0.546678],
-    [-0.372545, 1.463645, 0.535577],
-    [-0.379560, 1.454966, 0.522120],
-    [-0.384141, 1.447849, 0.506823],
-    [-0.386114, 1.442568, 0.490274],
-    [-0.385401, 1.439327, 0.473110],
-    [-0.382031, 1.438248, 0.455989],
-    [-0.376133, 1.439375, 0.439571],
-    [-0.367933, 1.442663, 0.424484],
-    [-0.357748, 1.447986, 0.411311],
-    [-0.345967, 1.455140, 0.400556],
-    [-0.333044, 1.463850, 0.392633],
-    [-0.319475, 1.473781, 0.387847],
-    [-0.305783, 1.484551, 0.386381],
-    [-0.292492, 1.495747, 0.388292],
-    [-0.280115, 1.506938, 0.393507],
-    [-0.269125, 1.517694, 0.401824],
-    [-0.259947, 1.527602, 0.412925],
-    [-0.252932, 1.536281, 0.426382],
-    [-0.248351, 1.543398, 0.441679],
-    [-0.246378, 1.548678, 0.458227],
-    [-0.172957, 1.464653, 0.495215],
-    [-0.176729, 1.465860, 0.514377],
-    [-0.183330, 1.464599, 0.532753],
-    [-0.192507, 1.460919, 0.549637],
-    [-0.203907, 1.454961, 0.564381],
-    [-0.217092, 1.446955, 0.576418],
-    [-0.231556, 1.437207, 0.585285],
-    [-0.246742, 1.426092, 0.590641],
-    [-0.262066, 1.414038, 0.592282],
-    [-0.276941, 1.401508, 0.590143],
-    [-0.290794, 1.388983, 0.584307],
-    [-0.303093, 1.376944, 0.574999],
-    [-0.313366, 1.365855, 0.562575],
-    [-0.321217, 1.356142, 0.547513],
-    [-0.326345, 1.348177, 0.530393],
-    [-0.328552, 1.342267, 0.511872],
-    [-0.327755, 1.338638, 0.492661],
-    [-0.323983, 1.337432, 0.473500],
-    [-0.317382, 1.338692, 0.455124],
-    [-0.308205, 1.342373, 0.438240],
-    [-0.296805, 1.348330, 0.423496],
-    [-0.283620, 1.356337, 0.411459],
-    [-0.269156, 1.366085, 0.402592],
-    [-0.253970, 1.377200, 0.397235],
-    [-0.238646, 1.389254, 0.395595],
-    [-0.223771, 1.401784, 0.397734],
-    [-0.209918, 1.414309, 0.403570],
-    [-0.197619, 1.426348, 0.412878],
-    [-0.187346, 1.437437, 0.425302],
-    [-0.179495, 1.447150, 0.440363],
-    [-0.174367, 1.455115, 0.457484],
-    [-0.172160, 1.461025, 0.476005],
-    [-0.127609, 1.349740, 0.515095],
-    [-0.130425, 1.350641, 0.529398],
-    [-0.135352, 1.349700, 0.543115],
-    [-0.142203, 1.346953, 0.555719],
-    [-0.150712, 1.342505, 0.566725],
-    [-0.160554, 1.336528, 0.575710],
-    [-0.171351, 1.329252, 0.582329],
-    [-0.182687, 1.320955, 0.586327],
-    [-0.194126, 1.311957, 0.587552],
-    [-0.205229, 1.302604, 0.585955],
-    [-0.215570, 1.293254, 0.581599],
-    [-0.224751, 1.284268, 0.574650],
-    [-0.232419, 1.275991, 0.565377],
-    [-0.238280, 1.268740, 0.554134],
-    [-0.242107, 1.262794, 0.541354],
-    [-0.243755, 1.258383, 0.527529],
-    [-0.243160, 1.255674, 0.513189],
-    [-0.240345, 1.254773, 0.498885],
-    [-0.235417, 1.255715, 0.485168],
-    [-0.228567, 1.258462, 0.472565],
-    [-0.220057, 1.262909, 0.461559],
-    [-0.210215, 1.268886, 0.452574],
-    [-0.199418, 1.276162, 0.445955],
-    [-0.188083, 1.284459, 0.441957],
-    [-0.176643, 1.293457, 0.440732],
-    [-0.165540, 1.302810, 0.442329],
-    [-0.155199, 1.312160, 0.446685],
-    [-0.146018, 1.321146, 0.453633],
-    [-0.138350, 1.329424, 0.462907],
-    [-0.132490, 1.336674, 0.474150],
-    [-0.128662, 1.342620, 0.486930],
-    [-0.127014, 1.347032, 0.500755],
-    [-0.094056, 1.240980, 0.532795],
-    [-0.095870, 1.241437, 0.543084],
-    [-0.098801, 1.240206, 0.553048],
-    [-0.102735, 1.237333, 0.562302],
-    [-0.107522, 1.232930, 0.570492],
-    [-0.112978, 1.227165, 0.577302],
-    [-0.118892, 1.220261, 0.582471],
-    [-0.125038, 1.212482, 0.585801],
-    [-0.131180, 1.204128, 0.587162],
-    [-0.137081, 1.195518, 0.586504],
-    [-0.142515, 1.186986, 0.583851],
-    [-0.147273, 1.178857, 0.579305],
-    [-0.151171, 1.171445, 0.573041],
-    [-0.154061, 1.165035, 0.565300],
-    [-0.155831, 1.159872, 0.556379],
-    [-0.156413, 1.156155, 0.546621],
-    [-0.155785, 1.154028, 0.536401],
-    [-0.153971, 1.153571, 0.526111],
-    [-0.151041, 1.154803, 0.516148],
-    [-0.147106, 1.157675, 0.506894],
-    [-0.142319, 1.162078, 0.498704],
-    [-0.136864, 1.167843, 0.491894],
-    [-0.130949, 1.174747, 0.486725],
-    [-0.124803, 1.182526, 0.483395],
-    [-0.118662, 1.190881, 0.482034],
-    [-0.112760, 1.199490, 0.482692],
-    [-0.107327, 1.208022, 0.485345],
-    [-0.102569, 1.216151, 0.489891],
-    [-0.098670, 1.223563, 0.496154],
-    [-0.095780, 1.229974, 0.503896],
-    [-0.094010, 1.235136, 0.512817],
-    [-0.093428, 1.238853, 0.522575] # 
+# 
     
     ], dtype=np.float32)
 
@@ -806,6 +618,117 @@ def scroll_callback(window, x_offset, y_offset):
     view[2, 3] = z_distance
     need_recompute = True
 
+def simulate_random_left_drag():
+    """Simulates random left mouse drag (rotation)"""
+    # Step 1: Press left button
+    mouse_button_callback(window, glfw.MOUSE_BUTTON_LEFT, glfw.PRESS, 0)
+    glfw.poll_events()
+
+    # Step 2: Simulate drag movement (random distance & direction)
+    start_x, start_y = glfw.get_cursor_pos(window)
+    
+    # Random drag: between -200 to +200 pixels in x/y (adjust range as needed)
+    dx = random.uniform(-200, 200)
+    dy = random.uniform(-150, 150)
+    end_x = start_x + dx
+    end_y = start_y + dy
+    
+    # Simulate movement in a few steps for smoothness (optional)
+    steps = random.randint(8, 20)  # random smoothness
+    for i in range(1, steps + 1):
+        t = i / steps
+        current_x = start_x + dx * t
+        current_y = start_y + dy * t
+        
+        cursor_pos_callback(window, current_x, current_y)
+        glfw.poll_events()
+        
+        # Optional: small delay for realistic feel (remove for instant)
+        time.sleep(random.uniform(0.005, 0.015))
+
+    # Step 3: Release left button
+    mouse_button_callback(window, glfw.MOUSE_BUTTON_LEFT, glfw.RELEASE, 0)
+    glfw.poll_events()
+
+def simulate_random_middle_drag():
+    """Simulates random middle mouse drag (translation)"""
+    # Press middle button
+    mouse_button_callback(window, glfw.MOUSE_BUTTON_MIDDLE, glfw.PRESS, 0)
+    glfw.poll_events()
+
+    start_x, start_y = glfw.get_cursor_pos(window)
+    
+    # Random translation drag (smaller range usually feels natural)
+    dx = random.uniform(-160, 160)
+    dy = random.uniform(-160, 160)
+    end_x = start_x + dx
+    end_y = start_y + dy
+    current_x = start_x + dx
+    current_y = start_y + dy
+    cursor_pos_callback(window, current_x, current_y)
+    """
+    steps = random.randint(6, 15)
+    for i in range(1, steps + 1):
+        t = i / steps
+        current_x = start_x + dx * t
+        current_y = start_y + dy * t
+        
+        cursor_pos_callback(window, current_x, current_y)
+        glfw.poll_events()
+        time.sleep(random.uniform(0.004, 0.012))
+    """
+
+    # Release
+    mouse_button_callback(window, glfw.MOUSE_BUTTON_MIDDLE, glfw.RELEASE, 0)
+    glfw.poll_events()
+
+    #print(f"Simulated middle drag: Δx={dx:.1f}, Δy={dy:.1f}")
+
+
+def simulate_random_scroll():
+    """Simulates random scroll (zoom)"""
+    # Random scroll amount: usually small steps, positive = zoom in, negative = zoom out
+    scroll_amount = random.uniform(-10.0, 10.0)  # adjust range
+    scroll_callback(window, 0.0, scroll_amount)
+    glfw.poll_events()
+    
+    # Can do multiple small scrolls for realism
+    """
+    steps = random.randint(1, 4)
+    for _ in range(steps):
+        single_step = scroll_amount / steps
+        scroll_callback(window, 0.0, single_step)
+        glfw.poll_events()
+        time.sleep(random.uniform(0.03, 0.08))
+    """
+
+    #print(f"Simulated scroll: {scroll_amount:.2f}")
+
+def update_simulation():
+    global last_action_time, action_state
+    
+    current_time = glfw.get_time()
+    
+    
+    if  action_state == 0 and current_time - last_action_time >= 0.05:
+        # Start sequence
+        simulate_random_left_drag()
+        last_action_time = current_time
+        action_state = 2
+
+    elif action_state == 1 and current_time - last_action_time >= 0.05:
+        simulate_random_middle_drag()
+        last_action_time = current_time
+        action_state = 2
+    
+    elif action_state == 2 and current_time - last_action_time >= 0.05:
+        simulate_random_scroll()
+        action_state = 0  # reset or stop
+
+    
+        
+    
+
 def create_shader():
     vertex_code = """
     #version 330 core
@@ -862,7 +785,8 @@ def compute_projection():
     modelview_buf = cl.Buffer(ctx, cl.mem_flags.READ_ONLY | cl.mem_flags.COPY_HOST_PTR, hostbuf=modelview.flatten(order='F').astype(np.float32))
     program_cl.project(queue, (N,), None, input_buf, output_buf, modelview_buf, proj_buf)
     cl.enqueue_copy(queue, output_np, output_buf)
-   # print( type(output_np))
+    #print( type(output_np))
+
    
     special_indices = [0]
     special_indices1 = [0]
@@ -885,6 +809,31 @@ def compute_projection():
     curve_segments = compute_texture_coords(positions)
     positions = fit_cubic_bezier(output_np[special_indices2])
     curve_segments2 = compute_texture_coords(positions)
+
+    
+
+    #print( curve_segments)
+    projected_2d_np = output_np
+    controls_np = curve_segments[0][0]
+    mask_np = mask_np = np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float32)
+    
+    #print(controls_np)
+
+    sample = {
+        'points_2d': torch.from_numpy(projected_2d_np).float(),
+        'controls':  torch.from_numpy(controls_np).float(),
+        'mask':      torch.from_numpy(mask_np).float(),
+        # optional: 'view_params': transform_matrix, etc.
+    }
+    global dataset
+    dataset = dataset + 1
+    print(dataset)
+    torch.save(sample, f"dataset/train/{dataset:06d}.pt")
+
+
+    #projected_2d_np = output_np  # [N, 2] numpy
+    #controls_np     = ...  # [40 , 2]
+    #mask_np         = ...  # [max_m]
 
     special_indices = [0]
     special_indices1 = [0]
@@ -1171,6 +1120,10 @@ for i, vbo in enumerate(ebos):
     print(f"Bound and verified ebos_vbos[{i}]: {vbo}")
 glBindBuffer(GL_ARRAY_BUFFER, 0)  # Unbind after checking
 
+dataset = 0
+action_state = 0
+last_action_time = 0.0
+
 curve_segments = compute_projection()
 
 ############################### 
@@ -1229,6 +1182,7 @@ glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0)
 
 while not glfw.window_should_close(window):
     glfw.poll_events()
+    update_simulation()
    
     if need_recompute:
         compute_projection()
